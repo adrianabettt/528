@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Executando Programas | EF05CO07</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito Sans',sans-serif;background:#FFF1F2;min-height:100vh;display:flex;flex-direction:column}
+.tela{display:none;flex-direction:column;flex:1}
+.tela.ativa{display:flex}
+
+.header{color:white;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.h-t0{background:#9F1239}.h-t1{background:#1D4ED8}.h-t2{background:#0F766E}
+.h-t3{background:#7C3AED}.h-t4{background:#BE185D}.h-t5{background:#881337}
+.header-title{font-family:'Nunito',sans-serif;font-size:19px;font-weight:900}
+.header-sub{font-size:12px;color:rgba(255,255,255,.75);margin-top:2px}
+.header-badge{font-size:11px;font-weight:700;letter-spacing:1.5px;color:rgba(255,255,255,.8);text-transform:uppercase;margin-bottom:2px}
+.steps{display:flex;gap:5px;flex-shrink:0}
+.sd{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);font-size:10px;font-weight:700;color:rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;transition:all .3s}
+.sd.done{background:#9F1239;border-color:#9F1239;color:white}
+.sd.active{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.8);color:white}
+
+.content{flex:1;overflow-y:auto;padding:20px 18px 32px}
+.card{background:white;border-radius:16px;box-shadow:0 2px 14px rgba(0,0,0,.07);padding:20px;margin-bottom:16px}
+
+.hero{border-radius:18px;padding:26px 22px;margin-bottom:18px;text-align:center;color:white;background:linear-gradient(135deg,#9F1239,#F43F5E)}
+.hero h2{font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;margin-bottom:8px}
+.hero p{font-size:13px;line-height:1.65;color:rgba(255,255,255,.92);max-width:440px;margin:0 auto}
+.hero-ico{font-size:46px;margin-bottom:8px}
+
+/* FLUXO DE EXECUÇÃO */
+.exec-fluxo{display:flex;flex-direction:column;gap:0;margin-bottom:16px;border-radius:16px;overflow:hidden;border:1.5px solid #FFE4E6}
+.ef-step{padding:14px 16px;cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:12px;border-bottom:1px solid #FFE4E6}
+.ef-step:last-child{border-bottom:none}
+.ef-step:hover{background:#FFF1F2}
+.ef-step.aberto{background:#FFF1F2}
+.ef-num{width:30px;height:30px;border-radius:50%;font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:white}
+.ef-0 .ef-num{background:#6D28D9}.ef-1 .ef-num{background:#0369A1}
+.ef-2 .ef-num{background:#15803D}.ef-3 .ef-num{background:#9F1239}.ef-4 .ef-num{background:#D97706}
+.ef-info{flex:1}
+.ef-titulo{font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:#1E293B;margin-bottom:2px}
+.ef-subtitulo{font-size:11px;color:#64748B}
+.ef-seta{font-size:12px;color:#94A3B8;flex-shrink:0;transition:transform .2s}
+.ef-step.aberto .ef-seta{transform:rotate(180deg)}
+.ef-corpo{font-size:13px;color:#475569;line-height:1.6;padding:0 16px;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s}
+.ef-step.aberto+.ef-corpo{max-height:200px;padding:10px 16px 14px}
+
+/* PROGRAMAS com imagem */
+.prog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.prog-card{background:white;border:2px solid #FFE4E6;border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.prog-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.1);border-color:#FB7185}
+.prog-card.sel{border-color:#9F1239;box-shadow:0 6px 18px rgba(159,18,57,.2);transform:translateY(-3px)}
+.prog-img{width:100%;height:88px;object-fit:cover;display:block}
+.prog-img-fb{width:100%;height:88px;display:flex;align-items:center;justify-content:center;font-size:38px;display:none}
+.prog-body{padding:10px}
+.prog-nome{font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:#9F1239;margin-bottom:3px}
+.prog-desc{font-size:11px;color:#475569;line-height:1.4;display:none}
+.prog-card.sel .prog-desc{display:block}
+.prog-badge{font-size:10px;font-weight:700;border-radius:99px;padding:2px 8px;margin-bottom:5px;background:#FFE4E6;color:#9F1239;display:inline-block}
+
+/* SIMULADOR EXECUÇÃO */
+.sim-exec{background:#0F172A;border-radius:16px;padding:18px;margin-bottom:16px;color:white}
+.sim-title{font-family:'Nunito',sans-serif;font-weight:900;font-size:14px;color:#FDA4AF;margin-bottom:10px}
+.sim-progs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.sp-btn{background:#1E293B;border:1.5px solid #334155;border-radius:10px;color:#CBD5E1;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Nunito',sans-serif;display:flex;align-items:center;gap:6px}
+.sp-btn:hover{border-color:#FDA4AF;color:#FDA4AF}
+.sp-btn.ativo{border-color:#F43F5E;background:#4C0519;color:#FDA4AF}
+.sp-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* barras HD → RAM → CPU */
+.pipeline{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.pipe-row{display:flex;align-items:center;gap:8px}
+.pipe-label{font-size:11px;font-weight:700;color:#94A3B8;width:44px;flex-shrink:0;text-align:right}
+.pipe-track{flex:1;background:#1E293B;border-radius:99px;height:14px;overflow:hidden;border:1px solid #334155}
+.pipe-fill{height:100%;border-radius:99px;width:0%;transition:width .6s ease}
+.pf-hd{background:linear-gradient(90deg,#7C3AED,#A78BFA)}
+.pf-ram{background:linear-gradient(90deg,#9F1239,#F43F5E)}
+.pf-cpu{background:linear-gradient(90deg,#0369A1,#38BDF8)}
+.pipe-val{font-size:11px;font-weight:700;width:36px;color:#CBD5E1;flex-shrink:0}
+
+.exec-tags{display:flex;flex-wrap:wrap;gap:5px;min-height:28px;margin-bottom:8px}
+.exec-tag{font-size:11px;font-weight:700;border-radius:6px;padding:3px 10px;display:flex;align-items:center;gap:4px;animation:popIn .25s ease;color:white}
+.exec-tag .etx{cursor:pointer;font-size:12px;opacity:.7;background:transparent;border:none;color:white;font-weight:900}
+.exec-tag .etx:hover{opacity:1}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.exec-log{background:#020617;border-radius:8px;padding:8px 12px;font-size:11px;font-family:'Courier New',monospace;color:#4ADE80;max-height:72px;overflow-y:auto;line-height:1.8}
+.log-warn{color:#FBBF24}.log-err{color:#F87171}
+
+/* CONCORRÊNCIA */
+.concurr{background:#FEF9C3;border:1.5px solid #FDE047;border-radius:14px;padding:16px;margin-bottom:16px}
+.concurr-title{font-family:'Nunito',sans-serif;font-weight:900;font-size:14px;color:#713F12;margin-bottom:10px}
+.sc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.sc-prog{background:white;border:1.5px solid #FDE047;border-radius:10px;padding:10px 12px;text-align:center;min-width:80px;flex:1}
+.sc-prog .sp-ico{font-size:24px;margin-bottom:4px}
+.sc-prog .sp-nome{font-size:11px;font-weight:700;color:#78350F}
+.sc-arrow{font-size:18px;color:#CA8A04;font-weight:700;flex-shrink:0}
+.sc-recurso{background:#FBBF24;border-radius:10px;padding:10px 14px;text-align:center;font-size:12px;font-weight:700;color:#78350F;flex:1}
+.sc-so{background:#9F1239;color:white;border-radius:10px;padding:8px 14px;text-align:center;font-size:12px;font-weight:700;width:100%}
+
+/* QUIZ */
+.ah{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.an{width:33px;height:33px;border-radius:50%;color:white;font-family:'Nunito',sans-serif;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.at{font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:#1E293B}
+.as{font-size:12px;color:#64748B}
+.opc{background:#FFF1F2;border:2px solid #FFE4E6;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:13px;font-weight:600;color:#1E293B;text-align:left;transition:all .18s;font-family:'Nunito Sans',sans-serif;width:100%;margin-bottom:7px}
+.opc:hover:not(:disabled):not(.ok):not(.err){border-color:#9F1239;background:#FFE4E6;color:#881337}
+.opc.ok{background:#DCFCE7;border-color:#16A34A;color:#14532D}
+.opc.err{background:#FEE2E2;border-color:#DC2626;color:#7F1D1D}
+.opc.sel{border-color:#9F1239;background:#FFE4E6;color:#881337;font-weight:700}
+.opc:disabled{cursor:not-allowed}
+.fbk{margin-top:6px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;display:none}
+.fbk.ok{background:#DCFCE7;color:#14532D}.fbk.err{background:#FEE2E2;color:#7F1D1D}
+.btn-conf{background:#9F1239;color:white;border:none;border-radius:8px;padding:7px 16px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;margin-top:4px;display:none}
+.btn-conf:hover{background:#881337}
+.pgw{background:#FFE4E6;border-radius:99px;height:7px;overflow:hidden;margin:10px 0 4px}
+.pgf{height:100%;border-radius:99px;transition:width .4s;background:#9F1239}
+
+/* DRAG */
+.dpool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:12px;background:#FFF1F2;border-radius:10px;border:2px dashed #FECDD3;min-height:46px}
+.dchip{background:white;border:2px solid #9F1239;color:#881337;border-radius:8px;padding:6px 13px;font-weight:700;font-size:12px;cursor:grab;user-select:none;transition:all .18s;display:flex;align-items:center;gap:6px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.dchip:active{cursor:grabbing}.dchip:hover{background:#FFE4E6;transform:scale(1.03)}
+.dchip.oculto{display:none}.dchip span{pointer-events:none}
+.zgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:460px){.zgrid{grid-template-columns:1fr}}
+.dz{border-radius:12px;min-height:80px;padding:10px;border:2px dashed;transition:filter .2s}
+.dz.over{filter:brightness(.95)}
+.z-hd{background:#EDE9FE;border-color:#C4B5FD}
+.z-ram{background:#FFE4E6;border-color:#FECDD3}
+.z-cpu{background:#DBEAFE;border-color:#93C5FD}
+.z-so{background:#DCFCE7;border-color:#86EFAC}
+.zt{font-family:'Nunito',sans-serif;font-weight:800;font-size:11px;margin-bottom:6px}
+.z-hd .zt{color:#4C1D95}.z-ram .zt{color:#9F1239}.z-cpu .zt{color:#1D4ED8}.z-so .zt{color:#15803D}
+.zitens{display:flex;flex-wrap:wrap;gap:5px}
+.ztag{display:inline-flex;align-items:center;gap:4px;background:white;border:1.5px solid #94A3B8;border-radius:6px;padding:3px 6px 3px 9px;font-size:11px;font-weight:700;color:#1E293B;cursor:default}
+.ztag .rm{cursor:pointer;color:#64748B;font-weight:900;font-size:13px;line-height:1;padding:0 2px;border:none;background:transparent}
+.ztag .rm:hover{color:#DC2626}
+.ztag.ok{background:#DCFCE7;border-color:#16A34A;color:#14532D}
+.ztag.err{background:#FEE2E2;border-color:#DC2626;color:#7F1D1D}
+.ztag.ok .rm,.ztag.err .rm{display:none}
+
+/* FRASES */
+.banco{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.pb{background:white;border:2px solid #9F1239;color:#881337;border-radius:7px;padding:5px 12px;font-family:'Nunito',sans-serif;font-weight:700;font-size:12px;cursor:pointer;transition:all .18s}
+.pb:hover:not(:disabled){background:#FFE4E6}
+.pb.sel{outline:3px solid #9F1239;outline-offset:1px;background:#FFE4E6}
+.pb.usada{opacity:.3;cursor:not-allowed}
+.fln{font-size:14px;line-height:2.8;color:#1E293B}
+.lac{display:inline-block;border-bottom:2.5px solid #9F1239;min-width:95px;margin:0 4px;font-weight:700;color:#881337;text-align:center;cursor:pointer;border-radius:4px;padding:0 4px;transition:all .18s}
+.lac:not([data-p]):hover{background:#FFE4E6}
+.lac[data-p]:not(.certa):not(.errada){border-color:#9F1239;background:#FFE4E6;cursor:pointer}
+.lac[data-p]:not(.certa):not(.errada):hover{background:#FECDD3}
+.lac.certa{border-color:#16A34A;color:#14532D;background:#DCFCE7;cursor:default}
+.lac.errada{border-color:#DC2626;color:#7F1D1D;background:#FEE2E2;cursor:default}
+
+/* V/F */
+.vfi{margin-bottom:14px}
+.vfa{font-size:13px;font-weight:600;color:#1E293B;margin-bottom:7px;line-height:1.5}
+.vfb{display:flex;gap:7px}
+.vfbt{padding:7px 16px;border-radius:7px;border:2px solid;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;cursor:pointer;transition:all .18s}
+.vfbt.v{border-color:#16A34A;color:#14532D;background:white}
+.vfbt.f{border-color:#DC2626;color:#7F1D1D;background:white}
+.vfbt.v:hover:not(:disabled){background:#DCFCE7}
+.vfbt.f:hover:not(:disabled){background:#FEE2E2}
+.vfbt:disabled{cursor:not-allowed;opacity:.7}
+.vfbt.v.sel-btn{background:#DCFCE7;font-weight:900}
+.vfbt.f.sel-btn{background:#FEE2E2;font-weight:900}
+.vffb{font-size:12px;font-weight:700;margin-top:5px}
+.btn-conf-vf{background:#7C3AED;color:white;border:none;border-radius:8px;padding:6px 14px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;margin-top:6px;display:none}
+.btn-conf-vf:hover{background:#6D28D9}
+
+.hint{font-size:11px;border-radius:6px;padding:5px 10px;margin-bottom:10px;display:flex;align-items:center;gap:5px;border-left:3px solid}
+.hint-rose{color:#881337;background:#FFE4E6;border-color:#9F1239}
+.hint-blue{color:#1E3A8A;background:#DBEAFE;border-color:#1D4ED8}
+.hint-teal{color:#134E4A;background:#F0FDFA;border-color:#0F766E}
+.hint-purple{color:#4C1D95;background:#F5F3FF;border-color:#7C3AED}
+.hint-pink{color:#831843;background:#FCE7F3;border-color:#BE185D}
+
+.btn-pr{width:100%;padding:13px;color:white;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-pr:hover{filter:brightness(.9);transform:translateY(-1px)}
+.bp-0{background:#9F1239}.bp-1{background:#1D4ED8}.bp-2{background:#0F766E}
+.bp-3{background:#7C3AED}.bp-4{background:#BE185D}.bp-res{background:#881337}
+
+.nr{width:110px;height:110px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px;border:5px solid}
+.nn{font-family:'Nunito',sans-serif;font-size:38px;font-weight:900;line-height:1}
+.nm{font-size:12px;font-weight:700;margin-top:2px}
+.nA{border-color:#16A34A;background:#DCFCE7;color:#14532D}
+.nB{border-color:#2563EB;background:#DBEAFE;color:#1E3A8A}
+.nC{border-color:#D97706;background:#FEF3C7;color:#78350F}
+.nD{border-color:#DC2626;background:#FEE2E2;color:#7F1D1D}
+.rev-box{background:#FFF1F2;border:2px solid #FECDD3;border-radius:14px;padding:16px;margin-bottom:14px}
+.rev-titulo{font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:#9F1239;margin-bottom:10px}
+.rev-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:13px;color:#881337;line-height:1.5}
+.rev-item:last-child{margin-bottom:0}
+.rev-dot{width:8px;height:8px;border-radius:50%;background:#FB7185;flex-shrink:0;margin-top:5px}
+.btn-ref{width:100%;padding:13px;background:white;color:#9F1239;border:2.5px solid #9F1239;border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.btn-ref:hover{background:#FFF1F2}
+
+footer{background:#9F1239;color:rgba(255,255,255,.8);text-align:center;padding:10px 16px;font-size:12px;flex-shrink:0}
+footer strong{color:white}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- ══════════ TELA 1 — CONTEÚDO ══════════ -->
+<div class="tela ativa" id="t0">
+  <div class="header h-t0">
+    <div>
+      <div class="header-title">EXECUTANDO PROGRAMAS</div>
+      <div class="header-sub">HD → RAM → CPU · EF05CO07</div>
+    </div>
+    <div class="steps" id="sp0"></div>
+  </div>
+  <div class="content">
+
+    <div class="hero">
+      <div class="hero-ico">▶️</div>
+      <h2>Executando Programas</h2>
+      <p>Para abrir qualquer programa, o SO carrega do HD/SSD para a RAM e entrega à CPU — tudo nos bastidores para você!</p>
+    </div>
+
+    <!-- FLUXO PASSO A PASSO -->
+    <div class="card">
+      <div style="font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:#9F1239;margin-bottom:4px">🔄 O caminho de um programa até funcionar</div>
+      <p style="font-size:12px;color:#64748B;margin-bottom:12px">Clique em cada etapa para entender o processo completo.</p>
+      <div class="exec-fluxo">
+
+        <div class="ef-step ef-0" id="ef0" onclick="toggleEf(0)">
+          <div class="ef-num">1</div>
+          <div class="ef-info"><div class="ef-titulo">Você clica duas vezes no programa</div><div class="ef-subtitulo">Ação do usuário</div></div>
+          <span class="ef-seta">▼</span>
+        </div>
+        <div class="ef-corpo" id="efc0">O sistema operacional recebe o comando "abrir este programa". Isso pode ser um duplo clique no ícone da área de trabalho, ou tocar no app no celular.</div>
+
+        <div class="ef-step ef-1" id="ef1" onclick="toggleEf(1)">
+          <div class="ef-num">2</div>
+          <div class="ef-info"><div class="ef-titulo">O SO localiza o programa no HD/SSD</div><div class="ef-subtitulo">Busca no armazenamento</div></div>
+          <span class="ef-seta">▼</span>
+        </div>
+        <div class="ef-corpo" id="efc1">O SO procura o arquivo do programa no HD ou SSD. O programa fica armazenado permanentemente nesse dispositivo — mas não consegue ser executado direto de lá, pois é muito lento.</div>
+
+        <div class="ef-step ef-2" id="ef2" onclick="toggleEf(2)">
+          <div class="ef-num">3</div>
+          <div class="ef-info"><div class="ef-titulo">O SO copia o programa para a RAM</div><div class="ef-subtitulo">Carregamento na memória</div></div>
+          <span class="ef-seta">▼</span>
+        </div>
+        <div class="ef-corpo" id="efc2">O SO copia o programa do HD/SSD para a RAM (muito mais rápida). Esse processo é chamado de "carregar o programa". Por isso o programa demora alguns segundos para aparecer.</div>
+
+        <div class="ef-step ef-3" id="ef3" onclick="toggleEf(3)">
+          <div class="ef-num">4</div>
+          <div class="ef-info"><div class="ef-titulo">A CPU começa a processar o programa</div><div class="ef-subtitulo">Execução pelo processador</div></div>
+          <span class="ef-seta">▼</span>
+        </div>
+        <div class="ef-corpo" id="efc3">Com o programa na RAM, a CPU consegue acessá-lo rapidamente e executar as instruções. O SO aloca tempo de processador para esse programa e gerencia os recursos que ele precisa.</div>
+
+        <div class="ef-step ef-4" id="ef4" onclick="toggleEf(4)">
+          <div class="ef-num">5</div>
+          <div class="ef-info"><div class="ef-titulo">O programa aparece na tela — pronto!</div><div class="ef-subtitulo">Disponível para o usuário</div></div>
+          <span class="ef-seta">▼</span>
+        </div>
+        <div class="ef-corpo" id="efc4">Agora você pode usar o programa normalmente. O SO continua gerenciando os recursos em segundo plano enquanto você interage com o programa.</div>
+
+      </div>
+    </div>
+
+    <!-- PROGRAMAS COM IMAGENS REAIS -->
+    <div class="card">
+      <div style="font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:#9F1239;margin-bottom:4px">🖥️ Exemplos de programas que o SO executa</div>
+      <p style="font-size:12px;color:#64748B;margin-bottom:14px">Clique em cada programa para ver o que o SO faz para executá-lo.</p>
+      <div class="prog-grid">
+
+        <div class="prog-card" onclick="selProg(this)">
+          <img class="prog-img" src="https://images.unsplash.com/photo-1547190027-9156686aa2f0?w=400&q=75" alt="Navegador" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="prog-img-fb" style="background:#FFF1F2">🌐</div>
+          <div class="prog-body">
+            <span class="prog-badge">~150 MB de RAM</span>
+            <div class="prog-nome">Navegador de Internet</div>
+            <div class="prog-desc">O SO carrega o navegador (Chrome, Edge...) do HD para a RAM, aloca ~150 MB e dá acesso à CPU e à placa de rede para carregar sites.</div>
+          </div>
+        </div>
+
+        <div class="prog-card" onclick="selProg(this)">
+          <img class="prog-img" src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400&q=75" alt="Editor de texto" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="prog-img-fb" style="background:#FFF1F2">📝</div>
+          <div class="prog-body">
+            <span class="prog-badge">~20 MB de RAM</span>
+            <div class="prog-nome">Editor de Texto</div>
+            <div class="prog-desc">O Word ou Bloco de Notas ocupa menos RAM que um navegador. O SO carrega o programa e o documento aberto para a memória rapidamente.</div>
+          </div>
+        </div>
+
+        <div class="prog-card" onclick="selProg(this)">
+          <img class="prog-img" src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=400&q=75" alt="Jogo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="prog-img-fb" style="background:#FFF1F2">🎮</div>
+          <div class="prog-body">
+            <span class="prog-badge">~4 GB de RAM</span>
+            <div class="prog-nome">Jogo Digital</div>
+            <div class="prog-desc">Jogos modernos exigem muito mais recursos. O SO precisa alocar vários GB de RAM, muito tempo de CPU e acesso à placa de vídeo para rodar com fluidez.</div>
+          </div>
+        </div>
+
+        <div class="prog-card" onclick="selProg(this)">
+          <img class="prog-img" src="https://images.unsplash.com/photo-1484704849700-f032a568e944?w=400&q=75" alt="Player de música" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="prog-img-fb" style="background:#FFF1F2">🎵</div>
+          <div class="prog-body">
+            <span class="prog-badge">~80 MB de RAM</span>
+            <div class="prog-nome">Player de Música</div>
+            <div class="prog-desc">O SO carrega o player para a RAM, dá acesso à CPU para decodificar o áudio e ao driver da placa de som para reproduzir pelo fone ou caixas.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SIMULADOR DE EXECUÇÃO -->
+    <div class="sim-exec">
+      <div class="sim-title">▶️ Simulador — Abra programas e veja o caminho HD → RAM → CPU</div>
+      <p style="font-size:12px;color:#94A3B8;margin-bottom:12px">Selecione um programa e clique em "▶ Executar" para ver o processo:</p>
+      <div class="sim-progs" id="simProgs">
+        <button class="sp-btn" onclick="selSimProg(this,'nav','🌐 Navegador',22,18,15)">🌐 Navegador</button>
+        <button class="sp-btn" onclick="selSimProg(this,'jogo','🎮 Jogo',55,48,40)">🎮 Jogo</button>
+        <button class="sp-btn" onclick="selSimProg(this,'editor','📝 Editor',12,8,6)">📝 Editor</button>
+        <button class="sp-btn" onclick="selSimProg(this,'musica','🎵 Música',10,7,5)">🎵 Música</button>
+        <button class="sp-btn" id="btnExec" onclick="executarProg()" disabled style="background:#9F1239;border-color:#9F1239;color:white">▶ Executar</button>
+        <button class="sp-btn" onclick="encerrarTudo()">✕ Encerrar tudo</button>
+      </div>
+      <div class="pipeline">
+        <div class="pipe-row"><span class="pipe-label">HD/SSD</span><div class="pipe-track"><div class="pipe-fill pf-hd" id="pfHd"></div></div><span class="pipe-val" id="pvHd">0%</span></div>
+        <div class="pipe-row"><span class="pipe-label">RAM</span><div class="pipe-track"><div class="pipe-fill pf-ram" id="pfRam"></div></div><span class="pipe-val" id="pvRam">0%</span></div>
+        <div class="pipe-row"><span class="pipe-label">CPU</span><div class="pipe-track"><div class="pipe-fill pf-cpu" id="pfCpu"></div></div><span class="pipe-val" id="pvCpu">0%</span></div>
+      </div>
+      <div style="font-size:11px;color:#94A3B8;margin-bottom:5px">Programas em execução:</div>
+      <div class="exec-tags" id="execTags"><span style="font-size:11px;color:#475569">— nenhum programa aberto —</span></div>
+      <div class="exec-log" id="execLog">&gt; Aguardando programa...<br></div>
+    </div>
+
+    <!-- CONCORRÊNCIA -->
+    <div class="concurr">
+      <div class="concurr-title">⚡ E se dois programas precisarem do mesmo recurso?</div>
+      <p style="font-size:13px;color:#713F12;margin-bottom:12px">Às vezes dois programas querem usar a CPU ou a placa de som ao mesmo tempo. O SO resolve isso!</p>
+      <div class="sc-row">
+        <div class="sc-prog"><div class="sp-ico">🎵</div><div class="sp-nome">Música tocando</div></div>
+        <div class="sc-arrow">→</div>
+        <div class="sc-recurso">🔊 Placa de Som<br><span style="font-size:10px;font-weight:600">recurso compartilhado</span></div>
+        <div class="sc-arrow">←</div>
+        <div class="sc-prog"><div class="sp-ico">🎮</div><div class="sp-nome">Jogo com som</div></div>
+      </div>
+      <div class="sc-so">⚙️ O SO gerencia a concorrência → divide o recurso entre os programas, evitando conflitos e travamentos</div>
+    </div>
+
+    <button class="btn-pr bp-0" onclick="ir(1)">COMEÇAR AS ATIVIDADES ➜</button>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto</strong> | Atividade pedagógica</footer>
+</div>
+
+<!-- ══════════ TELA 2 — QUIZ ══════════ -->
+<div class="tela" id="t1">
+  <div class="header h-t1">
+    <div><div class="header-badge">Atividade 1 de 4</div><div class="header-title">QUIZ</div><div class="header-sub">Escolha e confirme sua resposta</div></div>
+    <div class="steps" id="sp1"></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="ah"><div class="an" style="background:#1D4ED8">1</div><div><div class="at">Quiz — múltipla escolha</div><div class="as">6 perguntas · 1 pt cada</div></div></div>
+      <div class="hint hint-blue">💡 Selecione uma opção e clique em <strong>Confirmar</strong>. Você pode mudar antes de confirmar!</div>
+      <div id="qwrap"></div>
+      <div class="pgw"><div class="pgf" id="qpg" style="width:0%"></div></div>
+      <p id="qst" style="font-size:11px;color:#64748B;text-align:right;margin-top:3px">0 / 6 respondidas</p>
+      <button class="btn-pr bp-1" id="bqok" onclick="ir(2)" style="display:none;margin-top:12px">PRÓXIMA ATIVIDADE ➜</button>
+    </div>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto</strong> | Atividade pedagógica</footer>
+</div>
+
+<!-- ══════════ TELA 3 — DRAG ══════════ -->
+<div class="tela" id="t2">
+  <div class="header h-t2">
+    <div><div class="header-badge">Atividade 2 de 4</div><div class="header-title">ORDENE O PROCESSO</div><div class="header-sub">Qual componente faz cada etapa?</div></div>
+    <div class="steps" id="sp2"></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="ah"><div class="an" style="background:#0F766E">2</div><div><div class="at">Arraste para o componente correto</div><div class="as">8 itens · 0,5 pt cada</div></div></div>
+      <div class="hint hint-teal">💡 Arraste os exemplos para o componente correspondente. Clique no <strong>✕</strong> para devolver e trocar!</div>
+      <div class="dpool" id="dpool">
+        <div class="dchip" draggable="true" data-g="hd"  id="dp-h1" ondragstart="ds(event)"><span>💿 Guarda o programa instalado</span></div>
+        <div class="dchip" draggable="true" data-g="hd"  id="dp-h2" ondragstart="ds(event)"><span>💿 Armazena permanentemente</span></div>
+        <div class="dchip" draggable="true" data-g="ram" id="dp-r1" ondragstart="ds(event)"><span>⚡ Recebe o programa carregado</span></div>
+        <div class="dchip" draggable="true" data-g="ram" id="dp-r2" ondragstart="ds(event)"><span>⚡ Memória temporária e rápida</span></div>
+        <div class="dchip" draggable="true" data-g="cpu" id="dp-c1" ondragstart="ds(event)"><span>🧠 Processa as instruções</span></div>
+        <div class="dchip" draggable="true" data-g="cpu" id="dp-c2" ondragstart="ds(event)"><span>🧠 Executa os cálculos do programa</span></div>
+        <div class="dchip" draggable="true" data-g="so"  id="dp-s1" ondragstart="ds(event)"><span>⚙️ Gerencia a concorrência</span></div>
+        <div class="dchip" draggable="true" data-g="so"  id="dp-s2" ondragstart="ds(event)"><span>⚙️ Aloca recursos para o programa</span></div>
+      </div>
+      <div class="zgrid">
+        <div class="dz z-hd"  id="z-hd"  ondragover="dov(event)" ondrop="ddp(event,'hd')"  ondragleave="dlv(event)"><div class="zt">💿 HD / SSD</div><div class="zitens" id="zi-hd"></div></div>
+        <div class="dz z-ram" id="z-ram" ondragover="dov(event)" ondrop="ddp(event,'ram')" ondragleave="dlv(event)"><div class="zt">⚡ Memória RAM</div><div class="zitens" id="zi-ram"></div></div>
+        <div class="dz z-cpu" id="z-cpu" ondragover="dov(event)" ondrop="ddp(event,'cpu')" ondragleave="dlv(event)"><div class="zt">🧠 Processador (CPU)</div><div class="zitens" id="zi-cpu"></div></div>
+        <div class="dz z-so"  id="z-so"  ondragover="dov(event)" ondrop="ddp(event,'so')"  ondragleave="dlv(event)"><div class="zt">⚙️ Sistema Operacional</div><div class="zitens" id="zi-so"></div></div>
+      </div>
+      <button class="btn-pr bp-2" id="bdok" onclick="verDrag()" style="display:none;margin-top:12px">Verificar ✅</button>
+    </div>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto</strong> | Atividade pedagógica</footer>
+</div>
+
+<!-- ══════════ TELA 4 — FRASES ══════════ -->
+<div class="tela" id="t3">
+  <div class="header h-t3">
+    <div><div class="header-badge">Atividade 3 de 4</div><div class="header-title">COMPLETE A FRASE</div><div class="header-sub">Selecione a palavra e clique na lacuna</div></div>
+    <div class="steps" id="sp3"></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="ah"><div class="an" style="background:#7C3AED">3</div><div><div class="at">Banco de palavras</div><div class="as">6 lacunas · 0,5 pt cada</div></div></div>
+      <div class="hint hint-purple">💡 Clique em uma palavra do banco, depois clique na lacuna. Clique na lacuna preenchida para trocar!</div>
+      <div class="banco" id="banco">
+        <button class="pb" data-p="RAM"          onclick="sp(this)">RAM</button>
+        <button class="pb" data-p="HD ou SSD"    onclick="sp(this)">HD ou SSD</button>
+        <button class="pb" data-p="processador"  onclick="sp(this)">processador</button>
+        <button class="pb" data-p="concorrência" onclick="sp(this)">concorrência</button>
+        <button class="pb" data-p="bastidores"   onclick="sp(this)">bastidores</button>
+        <button class="pb" data-p="execução"     onclick="sp(this)">execução</button>
+      </div>
+      <div id="fwrap">
+        <div class="fln">1. Para executar um programa, o SO o carrega do <span class="lac" data-r="HD ou SSD" onclick="pl(this)">________</span> para a memória RAM.</div><br>
+        <div class="fln">2. O processo de carregar e rodar um programa é chamado de <span class="lac" data-r="execução" onclick="pl(this)">________</span> de programa.</div><br>
+        <div class="fln">3. O SO aloca memória <span class="lac" data-r="RAM" onclick="pl(this)">________</span> para o programa e fornece acesso ao processador.</div><br>
+        <div class="fln">4. O SO fornece acesso ao <span class="lac" data-r="processador" onclick="pl(this)">________</span> para que o programa possa ser executado.</div><br>
+        <div class="fln">5. O SO trabalha nos <span class="lac" data-r="bastidores" onclick="pl(this)">________</span> enquanto o usuário usa os programas normalmente.</div><br>
+        <div class="fln">6. Quando dois programas disputam o mesmo recurso, o SO gerencia essa <span class="lac" data-r="concorrência" onclick="pl(this)">________</span>.</div>
+      </div>
+      <button class="btn-pr bp-3" id="bfok" onclick="verF()" style="display:none;margin-top:12px">Verificar frases ✅</button>
+    </div>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto</strong> | Atividade pedagógica</footer>
+</div>
+
+<!-- ══════════ TELA 5 — V/F ══════════ -->
+<div class="tela" id="t4">
+  <div class="header h-t4">
+    <div><div class="header-badge">Atividade 4 de 4</div><div class="header-title">VERDADEIRO OU FALSO</div><div class="header-sub">Escolha e confirme com atenção</div></div>
+    <div class="steps" id="sp4"></div>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="ah"><div class="an" style="background:#BE185D">4</div><div><div class="at">Verdadeiro ou Falso?</div><div class="as">7 afirmações · 0,5 pt cada</div></div></div>
+      <div class="hint hint-pink">💡 Selecione Verdadeiro ou Falso e depois clique em <strong>Confirmar</strong>!</div>
+      <div id="vfwrap">
+        <div class="vfi" id="vf0"><div class="vfa">1. Para executar um programa, o SO precisa carregá-lo do HD/SSD para a memória RAM.</div><div class="vfb"><button class="vfbt v" onclick="svf(0,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(0,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf0" onclick="rv(0,true)">Confirmar ✓</button><div class="vffb" id="vff0" style="display:none"></div></div>
+        <div class="vfi" id="vf1"><div class="vfa">2. A CPU pode executar programas diretamente do HD/SSD, sem precisar da memória RAM.</div><div class="vfb"><button class="vfbt v" onclick="svf(1,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(1,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf1" onclick="rv(1,false)">Confirmar ✓</button><div class="vffb" id="vff1" style="display:none"></div></div>
+        <div class="vfi" id="vf2"><div class="vfa">3. Quando você abre um jogo, ele precisa de mais memória RAM do que um simples editor de texto.</div><div class="vfb"><button class="vfbt v" onclick="svf(2,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(2,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf2" onclick="rv(2,true)">Confirmar ✓</button><div class="vffb" id="vff2" style="display:none"></div></div>
+        <div class="vfi" id="vf3"><div class="vfa">4. O SO gerencia a concorrência para evitar que dois programas causem conflitos ao disputar o mesmo recurso.</div><div class="vfb"><button class="vfbt v" onclick="svf(3,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(3,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf3" onclick="rv(3,true)">Confirmar ✓</button><div class="vffb" id="vff3" style="display:none"></div></div>
+        <div class="vfi" id="vf4"><div class="vfa">5. Quando você usa um programa, o SO para de trabalhar e fica esperando você terminar.</div><div class="vfb"><button class="vfbt v" onclick="svf(4,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(4,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf4" onclick="rv(4,false)">Confirmar ✓</button><div class="vffb" id="vff4" style="display:none"></div></div>
+        <div class="vfi" id="vf5"><div class="vfa">6. O processo de copiar um programa do HD/SSD para a RAM é chamado de "carregar o programa".</div><div class="vfb"><button class="vfbt v" onclick="svf(5,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(5,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf5" onclick="rv(5,true)">Confirmar ✓</button><div class="vffb" id="vff5" style="display:none"></div></div>
+        <div class="vfi" id="vf6"><div class="vfa">7. O SO aloca memória para o programa, fornece acesso ao processador e gerencia os recursos necessários para sua execução.</div><div class="vfb"><button class="vfbt v" onclick="svf(6,true)">✓ Verdadeiro</button><button class="vfbt f" onclick="svf(6,false)">✗ Falso</button></div><button class="btn-conf-vf" id="cf6" onclick="rv(6,true)">Confirmar ✓</button><div class="vffb" id="vff6" style="display:none"></div></div>
+      </div>
+      <div class="pgw" style="margin-top:14px"><div class="pgf" id="vfpg" style="width:0%;background:#BE185D"></div></div>
+      <p id="vfst" style="font-size:11px;color:#64748B;text-align:right;margin-top:3px">0 / 7 respondidas</p>
+      <button class="btn-pr bp-4" id="bvfok" onclick="calcNota();ir(5)" style="display:none;margin-top:12px">VER RESULTADO FINAL 🏆</button>
+    </div>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto</strong> | Atividade pedagógica</footer>
+</div>
+
+<!-- ══════════ TELA 6 — RESULTADO ══════════ -->
+<div class="tela" id="t5">
+  <div class="header h-t5">
+    <div><div class="header-badge">Resultado Final</div><div class="header-title">SEU DESEMPENHO</div><div class="header-sub">Executando Programas</div></div>
+    <div class="steps" id="sp5"></div>
+  </div>
+  <div class="content">
+    <div class="card" style="text-align:center;padding:28px 20px">
+      <div class="nr" id="nring"><span class="nn" id="nnota">—</span><span class="nm">/10</span></div>
+      <h2 style="font-family:'Nunito',sans-serif;font-size:21px;font-weight:900;margin-bottom:8px" id="rtit"></h2>
+      <p style="font-size:13px;color:#64748B;line-height:1.65" id="rsub"></p>
+    </div>
+    <div id="crev" class="rev-box" style="display:none">
+      <div class="rev-titulo">📌 Para melhorar, revise:</div>
+      <div id="ritens"></div>
+    </div>
+    <button class="btn-ref" onclick="location.reload()">🔄 Refazer a atividade</button>
+    <button class="btn-pr bp-res" onclick="ir(0)">📖 Rever o conteúdo</button>
+  </div>
+  <footer><strong>Profª Adriana Bett Terebinto</strong> | Atividade pedagógica</footer>
+</div>
+
+<script>
+const E={qAc:0,qResp:0,dAc:0,fAc:0,fPr:0,vfAc:0,vfResp:0};
+const QTOT=6,DTOT=8,FTOT=6,VFTOT=7,TELAS=6;
+
+function ir(n){
+  document.querySelectorAll('.tela').forEach((t,i)=>t.classList.toggle('ativa',i===n));
+  for(let i=0;i<TELAS;i++){
+    const el=document.getElementById('sp'+i);
+    if(!el)continue;
+    el.innerHTML=[...Array(TELAS)].map((_,j)=>`<div class="sd ${j<n?'done':j===n?'active':''}">${j+1}</div>`).join('');
+  }
+  window.scrollTo(0,0);
+}
+
+/* FLUXO */
+function toggleEf(i){
+  const step=document.getElementById('ef'+i);
+  const corpo=document.getElementById('efc'+i);
+  const aberto=step.classList.contains('aberto');
+  document.querySelectorAll('.ef-step').forEach(s=>s.classList.remove('aberto'));
+  document.querySelectorAll('.ef-corpo').forEach(c=>{c.style.maxHeight='0';c.style.padding='0 16px';});
+  if(!aberto){step.classList.add('aberto');corpo.style.maxHeight='200px';corpo.style.padding='10px 16px 14px';}
+}
+
+/* PROGRAMAS */
+function selProg(el){
+  document.querySelectorAll('.prog-card').forEach(c=>{if(c!==el)c.classList.remove('sel')});
+  el.classList.toggle('sel');
+}
+
+/* SIMULADOR */
+let simProgSel=null,simProgNome='',simHd=0,simRam=0,simCpu=0;
+let hdTotal=5,ramTotal=5,cpuTotal=5,progsExec=[];
+
+function selSimProg(btn,id,nome,hd,ram,cpu){
+  document.querySelectorAll('.sp-btn:not(#btnExec)').forEach(b=>b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  simProgSel=id; simProgNome=nome; simHd=hd; simRam=ram; simCpu=cpu;
+  document.getElementById('btnExec').disabled=false;
+}
+
+function executarProg(){
+  if(!simProgSel)return;
+  if(progsExec.find(p=>p.id===simProgSel)){
+    execLog(`<span class="log-warn">⚠️ ${simProgNome} já está em execução.</span>`);return;
+  }
+  if(ramTotal+simRam>100){
+    execLog(`<span class="log-err">❌ RAM insuficiente para ${simProgNome}!</span>`);return;
+  }
+  document.getElementById('btnExec').disabled=true;
+  progsExec.push({id:simProgSel,nome:simProgNome,hd:simHd,ram:simRam,cpu:simCpu});
+  hdTotal+=simHd; ramTotal+=simRam; cpuTotal+=simCpu;
+  animarPipeline(simProgNome,simHd,simRam,simCpu,()=>{
+    renderExecTags();
+    document.getElementById('btnExec').disabled=false;
+    simProgSel=null;
+    document.querySelectorAll('.sp-btn:not(#btnExec)').forEach(b=>b.classList.remove('ativo'));
+  });
+}
+
+function animarPipeline(nome,hd,ram,cpu,cb){
+  execLog(`> SO localizou ${nome} no HD/SSD...`);
+  setTimeout(()=>{
+    document.getElementById('pfHd').style.width=Math.min(hdTotal,100)+'%';
+    document.getElementById('pvHd').textContent=Math.min(hdTotal,100)+'%';
+    execLog(`> SO copiando ${nome} para a RAM...`);
+    setTimeout(()=>{
+      document.getElementById('pfRam').style.width=Math.min(ramTotal,100)+'%';
+      document.getElementById('pvRam').textContent=Math.min(ramTotal,100)+'%';
+      execLog(`> CPU começando a processar ${nome}...`);
+      setTimeout(()=>{
+        document.getElementById('pfCpu').style.width=Math.min(cpuTotal,100)+'%';
+        document.getElementById('pvCpu').textContent=Math.min(cpuTotal,100)+'%';
+        execLog(`> ✅ ${nome} em execução!`);
+        if(cb)cb();
+      },500);
+    },500);
+  },400);
+}
+
+function encerrarProg(id){
+  const p=progsExec.find(x=>x.id===id);
+  if(!p)return;
+  progsExec=progsExec.filter(x=>x.id!==id);
+  hdTotal=Math.max(5,hdTotal-p.hd);
+  ramTotal=Math.max(5,ramTotal-p.ram);
+  cpuTotal=Math.max(5,cpuTotal-p.cpu);
+  document.getElementById('pfHd').style.width=Math.min(hdTotal,100)+'%';
+  document.getElementById('pvHd').textContent=Math.min(hdTotal,100)+'%';
+  document.getElementById('pfRam').style.width=Math.min(ramTotal,100)+'%';
+  document.getElementById('pvRam').textContent=Math.min(ramTotal,100)+'%';
+  document.getElementById('pfCpu').style.width=Math.min(cpuTotal,100)+'%';
+  document.getElementById('pvCpu').textContent=Math.min(cpuTotal,100)+'%';
+  execLog(`> ${p.nome} encerrado. Recursos liberados.`);
+  renderExecTags();
+}
+
+function encerrarTudo(){
+  progsExec=[];hdTotal=5;ramTotal=5;cpuTotal=5;
+  document.getElementById('pfHd').style.width='5%';document.getElementById('pvHd').textContent='5%';
+  document.getElementById('pfRam').style.width='5%';document.getElementById('pvRam').textContent='5%';
+  document.getElementById('pfCpu').style.width='5%';document.getElementById('pvCpu').textContent='5%';
+  execLog('> Todos os programas encerrados. Recursos liberados.');
+  renderExecTags();
+  document.getElementById('btnExec').disabled=true;
+  simProgSel=null;
+  document.querySelectorAll('.sp-btn:not(#btnExec)').forEach(b=>b.classList.remove('ativo'));
+}
+
+const tagCores={'nav':'#3B82F6','jogo':'#EF4444','editor':'#22C55E','musica':'#F59E0B'};
+function renderExecTags(){
+  const el=document.getElementById('execTags');
+  if(!progsExec.length){el.innerHTML='<span style="font-size:11px;color:#6B7280">— nenhum programa aberto —</span>';return;}
+  el.innerHTML=progsExec.map(p=>`<div class="exec-tag" style="background:${tagCores[p.id]||'#6B7280'}">${p.nome}<button class="etx" onclick="encerrarProg('${p.id}')">✕</button></div>`).join('');
+}
+
+function execLog(msg){
+  const el=document.getElementById('execLog');
+  el.innerHTML+=msg+'<br>';
+  el.scrollTop=el.scrollHeight;
+}
+
+/* QUIZ */
+const QS=[
+  {t:'Qual é o caminho correto que um programa percorre para ser executado?',ops:['CPU → RAM → HD/SSD','HD/SSD → CPU → RAM','HD/SSD → RAM → CPU','RAM → HD/SSD → CPU'],c:2,exp:'O SO localiza o programa no HD/SSD (armazenamento), copia para a RAM (memória rápida) e então a CPU processa as instruções.'},
+  {t:'Por que a CPU não lê o programa diretamente do HD/SSD?',ops:['O HD/SSD não tem espaço suficiente','O HD/SSD é muito lento comparado à RAM — usar a RAM torna a execução muito mais rápida','O HD/SSD não guarda programas','A CPU não se conecta fisicamente ao HD/SSD'],c:1,exp:'O HD/SSD é muito mais lento que a RAM. Por isso o SO sempre carrega o programa para a RAM antes de a CPU executá-lo.'},
+  {t:'O que significa "alocar memória" para um programa?',ops:['Comprar mais memória RAM para o computador','Reservar uma parte da RAM disponível para o programa usar','Copiar a memória RAM para o HD','Aumentar a velocidade do processador'],c:1,exp:'Alocar memória significa que o SO reserva uma parte da RAM para um programa específico. Esse espaço fica disponível para o programa enquanto ele estiver aberto.'},
+  {t:'O que é "concorrência de recursos" no contexto de execução de programas?',ops:['Quando dois computadores se conectam pela internet','Quando dois programas competem pelo mesmo recurso ao mesmo tempo','Quando o HD e o SSD trabalham juntos','Quando a RAM e o HD têm a mesma capacidade'],c:1,exp:'Concorrência ocorre quando dois ou mais programas tentam usar o mesmo recurso (CPU, placa de som, etc.) simultaneamente. O SO gerencia isso para evitar conflitos.'},
+  {t:'O que o SO faz enquanto você usa um programa?',ops:['Para de funcionar e espera você terminar','Reinicia o computador automaticamente','Continua trabalhando nos bastidores, gerenciando memória, CPU e outros recursos','Desinstala os programas não usados'],c:2,exp:'O SO trabalha nos bastidores o tempo todo, mesmo quando você está usando um programa normalmente — gerenciando memória, processador e recursos.'},
+  {t:'Por que um jogo precisa de mais RAM que um editor de texto?',ops:['Porque jogos são mais coloridos','Porque jogos processam muito mais dados (gráficos, física, som) ao mesmo tempo','Porque o SO exige mais para programas de lazer','Porque jogos ficam guardados em HD maior'],c:1,exp:'Jogos processam gráficos complexos, física, áudio e lógica simultaneamente — o que demanda muito mais memória e processamento do que um simples editor de texto.'},
+];
+const qSel={};
+
+function initQ(){
+  document.getElementById('qwrap').innerHTML=QS.map((q,i)=>`
+    <div id="qb${i}" style="margin-bottom:18px">
+      <p style="font-weight:700;font-size:14px;color:#1E293B;margin-bottom:8px;line-height:1.5">${i+1}. ${q.t}</p>
+      <div>${q.ops.map((o,oi)=>`<button class="opc" id="qo${i}_${oi}" onclick="selQ(${i},${oi})">${o}</button>`).join('')}</div>
+      <button class="btn-conf" id="qcf${i}" onclick="confQ(${i})">Confirmar ✓</button>
+      <div class="fbk" id="qf${i}"></div>
+    </div>`).join('');
+}
+
+function selQ(qi,oi){
+  if(document.getElementById('qb'+qi).dataset.r)return;
+  QS[qi].ops.forEach((_,j)=>document.getElementById(`qo${qi}_${j}`).classList.remove('sel'));
+  document.getElementById(`qo${qi}_${oi}`).classList.add('sel');
+  qSel[qi]=oi;
+  document.getElementById('qcf'+qi).style.display='inline-block';
+}
+
+function confQ(qi){
+  const blk=document.getElementById('qb'+qi);
+  if(blk.dataset.r||qSel[qi]===undefined)return;
+  blk.dataset.r='1';
+  const oi=qSel[qi],ok=oi===QS[qi].c;
+  QS[qi].ops.forEach((_,j)=>{const b=document.getElementById(`qo${qi}_${j}`);b.disabled=true;b.classList.remove('sel');});
+  document.getElementById(`qo${qi}_${oi}`).classList.add(ok?'ok':'err');
+  if(!ok) document.getElementById(`qo${qi}_${QS[qi].c}`).classList.add('ok');
+  document.getElementById('qcf'+qi).style.display='none';
+  const fb=document.getElementById('qf'+qi);
+  fb.style.display='block';fb.className='fbk '+(ok?'ok':'err');
+  fb.textContent=(ok?'✅ Correto! ':'❌ Incorreto. ')+QS[qi].exp;
+  if(ok)E.qAc++;
+  E.qResp++;
+  document.getElementById('qpg').style.width=(E.qResp/QTOT*100)+'%';
+  document.getElementById('qst').textContent=E.qResp+' / '+QTOT+' respondidas';
+  if(E.qResp===QTOT) document.getElementById('bqok').style.display='flex';
+}
+
+/* DRAG */
+let dId=null;
+const dState={};
+function ds(e){const chip=e.currentTarget||e.target.closest('.dchip');if(!chip||chip.classList.contains('oculto'))return;dId=chip.id;chip.style.opacity='.4';}
+function dov(e){e.preventDefault();e.currentTarget.classList.add('over')}
+function dlv(e){e.currentTarget.classList.remove('over')}
+function ddp(e,g){
+  e.preventDefault();e.currentTarget.classList.remove('over');
+  if(!dId)return;
+  const chip=document.getElementById(dId);
+  if(!chip||chip.classList.contains('oculto')){dId=null;return;}
+  chip.style.opacity='1';
+  if(dState[dId]){const ex=document.querySelector(`#zi-${dState[dId]} [data-cid="${dId}"]`);if(ex)ex.remove();}
+  dState[dId]=g;chip.classList.add('oculto');
+  const txt=chip.querySelector('span').textContent;
+  const tag=document.createElement('div');
+  tag.className='ztag';tag.dataset.cid=dId;tag.dataset.cg=chip.dataset.g;
+  tag.innerHTML=`<span>${txt}</span><button class="rm" onclick="devolver('${dId}')">✕</button>`;
+  document.getElementById('zi-'+g).appendChild(tag);
+  dId=null;
+  if(Object.keys(dState).length===DTOT) document.getElementById('bdok').style.display='flex';
+}
+function devolver(cid){
+  const tag=document.querySelector(`[data-cid="${cid}"]`);
+  if(!tag||tag.classList.contains('ok')||tag.classList.contains('err'))return;
+  tag.remove();delete dState[cid];
+  document.getElementById(cid).classList.remove('oculto');
+  if(Object.keys(dState).length<DTOT) document.getElementById('bdok').style.display='none';
+}
+function verDrag(){
+  let ac=0;
+  document.querySelectorAll('.ztag').forEach(t=>{
+    if(t.dataset.cg===dState[t.dataset.cid]){ac++;t.classList.add('ok');}
+    else t.classList.add('err');
+    const rm=t.querySelector('.rm');if(rm)rm.style.display='none';
+  });
+  E.dAc=ac;
+  const b=document.getElementById('bdok');
+  b.textContent='PRÓXIMA ATIVIDADE ➜';b.onclick=()=>ir(3);
+}
+
+/* FRASES */
+let psel=null;
+function sp(btn){
+  if(btn.classList.contains('usada'))return;
+  document.querySelectorAll('.pb').forEach(b=>b.classList.remove('sel'));
+  if(psel===btn.dataset.p){psel=null;return;}
+  psel=btn.dataset.p;btn.classList.add('sel');
+}
+function pl(lac){
+  if(lac.classList.contains('certa')||lac.classList.contains('errada'))return;
+  if(lac.dataset.p){
+    const w=lac.dataset.d;lac.dataset.p='';lac.dataset.d='';lac.textContent='________';
+    document.querySelectorAll('.pb').forEach(b=>{if(b.dataset.p===w){b.classList.remove('usada');b.disabled=false;}});
+    E.fPr--;if(E.fPr<FTOT)document.getElementById('bfok').style.display='none';return;
+  }
+  if(!psel)return;
+  lac.dataset.p='1';lac.dataset.d=psel;lac.textContent=psel;
+  document.querySelectorAll('.pb').forEach(b=>{if(b.dataset.p===psel){b.classList.add('usada');b.disabled=true;b.classList.remove('sel');}});
+  psel=null;E.fPr++;
+  if(E.fPr===FTOT) document.getElementById('bfok').style.display='flex';
+}
+function verF(){
+  let ac=0;
+  document.querySelectorAll('.lac[data-p="1"]').forEach(l=>{
+    if(l.dataset.d===l.dataset.r){ac++;l.classList.add('certa');}
+    else l.classList.add('errada');
+  });
+  E.fAc=ac;
+  const b=document.getElementById('bfok');
+  b.textContent='PRÓXIMA ATIVIDADE ➜';b.onclick=()=>ir(4);
+}
+
+/* V/F */
+const vfSel={};
+function svf(i,v){
+  const el=document.getElementById('vf'+i);if(el.dataset.r)return;
+  vfSel[i]=v;
+  el.querySelectorAll('.vfbt').forEach(b=>b.classList.remove('sel-btn'));
+  el.querySelectorAll('.vfbt')[v?0:1].classList.add('sel-btn');
+  document.getElementById('cf'+i).style.display='inline-block';
+}
+function rv(i,correto){
+  const el=document.getElementById('vf'+i);if(el.dataset.r||vfSel[i]===undefined)return;
+  el.dataset.r='1';const clicouV=vfSel[i];
+  el.querySelectorAll('.vfbt').forEach(b=>{b.disabled=true;b.classList.remove('sel-btn');});
+  document.getElementById('cf'+i).style.display='none';
+  const ok=(clicouV&&correto)||(!clicouV&&!correto);
+  const exps=[
+    'O SO sempre copia o programa do HD/SSD para a RAM antes de executá-lo — a RAM é muito mais rápida.',
+    'A CPU não lê diretamente do HD/SSD pois é muito lento. O SO precisa carregar o programa para a RAM antes.',
+    'Jogos modernos processam gráficos, física e som simultaneamente, exigindo gigabytes de RAM.',
+    'O SO gerencia a concorrência para que dois programas não entrem em conflito ao disputar o mesmo recurso.',
+    'O SO trabalha nos bastidores o tempo todo — mesmo quando você está usando um programa normalmente.',
+    'Carregar o programa = copiar do HD/SSD para a RAM. Por isso existe aquela pequena demora ao abrir programas.',
+    'O SO aloca RAM, fornece acesso à CPU e gerencia todos os recursos necessários para a execução do programa.'
+  ];
+  const fb=document.getElementById('vff'+i);
+  fb.style.display='block';fb.style.color=ok?'#14532D':'#7F1D1D';
+  fb.textContent=ok?'✅ Correto!':'❌ Incorreto. '+exps[i];
+  if(ok)E.vfAc++;
+  E.vfResp++;
+  document.getElementById('vfpg').style.width=(E.vfResp/VFTOT*100)+'%';
+  document.getElementById('vfst').textContent=E.vfResp+' / '+VFTOT+' respondidas';
+  if(E.vfResp===VFTOT) setTimeout(()=>document.getElementById('bvfok').style.display='flex',300);
+}
+
+/* RESULTADO */
+function calcNota(){
+  const raw=(E.qAc*1)+(E.dAc*0.5)+(E.fAc*0.5)+(E.vfAc*0.5);
+  const maxRaw=QTOT+DTOT*0.5+FTOT*0.5+VFTOT*0.5;
+  const nota=Math.round((raw/maxRaw)*100)/10;
+  document.getElementById('nnota').textContent=nota.toFixed(1).replace('.',',');
+  const ring=document.getElementById('nring'),tit=document.getElementById('rtit'),sub=document.getElementById('rsub');
+  if(nota>=9){ring.className='nr nA';tit.textContent='🏆 Excelente! Você dominou o conteúdo!';sub.textContent='Parabéns! Você entendeu muito bem o processo HD→RAM→CPU, alocação de memória e concorrência.';}
+  else if(nota>=7){ring.className='nr nB';tit.textContent='⭐ Muito bom! Ótimo aprendizado!';sub.textContent='Você compreendeu bem o conteúdo. Revise os pontos em que errou para ter domínio completo.';}
+  else if(nota>=5){ring.className='nr nC';tit.textContent='💪 Bom! Continue se esforçando.';sub.textContent='Você entendeu parte do conteúdo. Releia o resumo e tente novamente!';}
+  else{ring.className='nr nD';tit.textContent='📚 Vamos praticar mais!';sub.textContent='Volte ao conteúdo com calma e tente de novo. Você consegue!';}
+  if(nota<7){
+    document.getElementById('crev').style.display='block';
+    const itens=[];
+    if(E.qAc<4) itens.push('No <strong>quiz</strong>, memorize o caminho: HD/SSD → RAM → CPU; e que a CPU não lê do HD diretamente.');
+    if(E.dAc<6) itens.push('Na <strong>classificação</strong>, pratique associar HD (armazena), RAM (carrega), CPU (processa) e SO (gerencia).');
+    if(E.fAc<4) itens.push('Nas <strong>frases</strong>, releia os conceitos de execução, alocação de RAM, bastidores e concorrência.');
+    if(E.vfAc<5) itens.push('No <strong>Verdadeiro/Falso</strong>, atenção: a CPU NÃO lê do HD diretamente e o SO continua trabalhando enquanto você usa programas.');
+    document.getElementById('ritens').innerHTML=itens.map(i=>`<div class="rev-item"><div class="rev-dot"></div><div>${i}</div></div>`).join('');
+  }
+}
+
+initQ();
+ir(0);
+</script>
+</body>
+</html>
